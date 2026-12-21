@@ -23,8 +23,8 @@ export function deletePhotoFiles(names: (string | null)[]) {
   }
 }
 
-/** Android 10 and later let an app add its own photos without asking. */
-const needsLibraryPermission = () => Platform.OS === 'ios' || Number(Platform.Version) < 29;
+/** Android 11 and later let an app add its own photos without asking. */
+const needsLibraryPermission = () => Platform.OS === 'ios' || Number(Platform.Version) < 30;
 
 /** Returns false when the person has not allowed adding photos to the library. */
 export async function saveToLibrary(names: string[]): Promise<boolean> {
