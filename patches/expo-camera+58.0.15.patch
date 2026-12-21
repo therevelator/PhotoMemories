@@ -1,0 +1,116 @@
+diff --git a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt
+index 530daf1..349fcfe 100644
+--- a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt
++++ b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/CameraViewModule.kt
+@@ -444,6 +444,12 @@ class CameraViewModule : Module() {
+         }
+       }
+ 
++      Prop("focusPoint") { view, point: List<Double>? ->
++        if (point != null && point.size >= 2) {
++          view.focusAt(point[0].toFloat(), point[1].toFloat())
++        }
++      }
++
+       Prop("ratio") { view, ratio: CameraRatio? ->
+         ratio?.let {
+           if (view.ratio != it) {
+diff --git a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index a676d64..917477d 100644
+--- a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -136,6 +136,8 @@ class ExpoCameraView(
+ 
+   private var previewView = PreviewView(context).apply {
+     elevation = 0f
++    // FieldNote: draw the preview in the view hierarchy so live film blends apply to it.
++    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+   }
+   private val scope = CoroutineScope(
+     Dispatchers.Main + SupervisorJob() + CoroutineExceptionHandler { _, throwable ->
+@@ -679,6 +681,15 @@ class ExpoCameraView(
+     }
+   }
+ 
++  // FieldNote: tap-to-focus. x and y run from 0 to 1 across the preview.
++  fun focusAt(x: Float, y: Float) {
++    val control = camera?.cameraControl ?: return
++    val point = previewView.meteringPointFactory.createPoint(x * previewView.width, y * previewView.height)
++    control.startFocusAndMetering(
++      FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE).build()
++    )
++  }
++
+   private fun setCameraZoom(value: Float) {
+     val maxZoomRatio = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f
+     val targetZoomRatio = max(1f, min(maxZoomRatio, value.coerceIn(0f, 1f) * maxZoomRatio))
+diff --git a/node_modules/expo-camera/ios/CameraViewModule.swift b/node_modules/expo-camera/ios/CameraViewModule.swift
+index 51baba6..9f779a5 100644
+--- a/node_modules/expo-camera/ios/CameraViewModule.swift
++++ b/node_modules/expo-camera/ios/CameraViewModule.swift
+@@ -202,6 +202,12 @@ public final class CameraViewModule: Module, ScannerResultHandler {
+         }
+       }
+ 
++      Prop("focusPoint") { (view, point: [Double]?) in
++        if let point, point.count >= 2 {
++          view.focus(atX: point[0], y: point[1])
++        }
++      }
++
+       Prop("autoFocus") { (view, focusMode: FocusMode?) in
+         if let focusMode, view.autoFocus != focusMode.toAVCaptureFocusMode() {
+           view.autoFocus = focusMode.toAVCaptureFocusMode()
+diff --git a/node_modules/expo-camera/ios/Current/CameraSessionManager.swift b/node_modules/expo-camera/ios/Current/CameraSessionManager.swift
+index 9ac259a..b78aeef 100644
+--- a/node_modules/expo-camera/ios/Current/CameraSessionManager.swift
++++ b/node_modules/expo-camera/ios/Current/CameraSessionManager.swift
+@@ -194,6 +194,28 @@ class CameraSessionManager: NSObject, DeviceDiscoveryDelegate {
+     }
+   }
+ 
++  // FieldNote: tap-to-focus. The point is in capture device coordinates.
++  func focus(at point: CGPoint) {
++    guard let device = captureDeviceInput?.device else {
++      return
++    }
++
++    do {
++      try device.lockForConfiguration()
++      defer { device.unlockForConfiguration() }
++      if device.isFocusPointOfInterestSupported, device.isFocusModeSupported(.continuousAutoFocus) {
++        device.focusPointOfInterest = point
++        device.focusMode = .continuousAutoFocus
++      }
++      if device.isExposurePointOfInterestSupported, device.isExposureModeSupported(.continuousAutoExposure) {
++        device.exposurePointOfInterest = point
++        device.exposureMode = .continuousAutoExposure
++      }
++    } catch {
++      log.info("\(#function): \(error.localizedDescription)")
++    }
++  }
++
+   func setFocusMode() {
+     guard let device = captureDeviceInput?.device, let delegate else {
+       return
+diff --git a/node_modules/expo-camera/ios/Current/CameraView.swift b/node_modules/expo-camera/ios/Current/CameraView.swift
+index 4fcefea..1484d17 100644
+--- a/node_modules/expo-camera/ios/Current/CameraView.swift
++++ b/node_modules/expo-camera/ios/Current/CameraView.swift
+@@ -183,6 +183,15 @@ public class CameraView: ExpoView, EXAppLifecycleListener, EXCameraInterface, Ca
+     sessionManager.initializeCaptureSessionInput()
+   }
+ 
++  // FieldNote: tap-to-focus. x and y run from 0 to 1 across the preview.
++  func focus(atX x: Double, y: Double) {
++    let layerPoint = CGPoint(x: x * bounds.width, y: y * bounds.height)
++    let devicePoint = previewLayer.captureDevicePointConverted(fromLayerPoint: layerPoint)
++    sessionQueue.async {
++      self.sessionManager.focus(at: devicePoint)
++    }
++  }
++
+   private func setupPreview() {
+     previewLayer.session = sessionManager.session
+     previewLayer.videoGravity = .resizeAspectFill

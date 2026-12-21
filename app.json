@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "FieldNote",
+    "slug": "fieldnote",
+    "scheme": "fieldnote",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0C0D",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.therevelator.fieldnote",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.therevelator.fieldnote",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0C0D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
+    },
+    "web": { "favicon": "./assets/favicon.png", "output": "single", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 120, "backgroundColor": "#0B0C0D" }],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FieldNote uses the camera to take your photos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FieldNote stamps your photos with the place they were taken.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": "FieldNote reads the compass to record which way you were facing."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "FieldNote saves your finished photos to your library.",
+          "granularPermissions": []
+        }
+      ],
+      ["expo-sensors", { "motionPermission": "FieldNote reads the compass to record which way you were facing." }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
