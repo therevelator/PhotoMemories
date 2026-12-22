@@ -18,7 +18,7 @@ import { useLocationTelemetry } from '@/hooks/useLocationTelemetry';
 import { usePhotoCapture } from '@/hooks/usePhotoCapture';
 import { photoUri } from '@/utils/files';
 import { useJournal } from '@/utils/journal';
-import { settings, updateOverlay, updateSettings, useActiveProfile, useSetting } from '@/utils/settings';
+import { settings, updateOverlay, updateSettings, useActiveProfile, useSetting, useShootingOverlay } from '@/utils/settings';
 import { showToast } from '@/utils/toast';
 
 const next = <T,>(options: readonly T[], current: T): T => options[(options.indexOf(current) + 1) % options.length]!;
@@ -56,7 +56,8 @@ function Camera() {
   const [space, setSpace] = useState({ width: 0, height: 0 });
   const [blink] = useState(() => new Animated.Value(0));
 
-  const { overlay, name, id } = useActiveProfile();
+  const { name, id } = useActiveProfile();
+  const overlay = useShootingOverlay();
   const aspect = useSetting('aspect');
   const flash = useSetting('flash');
   const grid = useSetting('grid');

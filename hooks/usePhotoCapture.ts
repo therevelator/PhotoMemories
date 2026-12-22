@@ -2,7 +2,7 @@ import type { CameraView } from 'expo-camera';
 import { useCallback, useRef, useState, type RefObject } from 'react';
 
 import { addCapture } from '@/utils/journal';
-import { activeProfile, settings } from '@/utils/settings';
+import { settings, shootingOverlay } from '@/utils/settings';
 import type { Photo, Telemetry } from '@/utils/types';
 import { headingStore } from './useCompass';
 import { fixStore } from './useLocationTelemetry';
@@ -36,7 +36,7 @@ export function usePhotoCapture(camera: RefObject<CameraView | null>) {
     try {
       // Locked at the moment of the press, not when the file is ready.
       const telemetry = readTelemetry();
-      const { overlay } = activeProfile();
+      const overlay = shootingOverlay();
       const { aspect } = settings.get();
       const picture = await camera.current.takePictureAsync({
         quality: 1,

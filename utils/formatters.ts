@@ -70,6 +70,12 @@ export function formatCoords(t: Pick<Telemetry, 'latitude' | 'longitude'>, forma
   return `${formatLatitude(t.latitude, format)}  ${formatLongitude(t.longitude, format)}`;
 }
 
+/** Signed decimal degrees, as map apps accept them. Six decimals is about 11 cm, finer than any phone's GPS. */
+export function formatExactCoords(t: Pick<Telemetry, 'latitude' | 'longitude'>): [string, string] | null {
+  if (t.latitude === null || t.longitude === null) return null;
+  return [`Lat ${t.latitude.toFixed(6)}`, `Long ${t.longitude.toFixed(6)}`];
+}
+
 export const formatAltitude = (metres: number | null) => (metres === null ? null : `${Math.round(metres)} m`);
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];

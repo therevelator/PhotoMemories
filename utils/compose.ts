@@ -21,6 +21,7 @@ import {
   formatAltitude,
   formatCoords,
   formatDate,
+  formatExactCoords,
   formatFilmDate,
   formatFilmTime,
   formatHeading,
@@ -282,12 +283,18 @@ function hudRows({ overlay, telemetry, note }: Scene, u: number, film: boolean):
     gapBefore: 1.2 * u,
     maxLines: 2,
   });
-  add(fields.coords && formatCoords(telemetry, overlay.coordFormat), {
-    family: 'mono',
-    size: 2.8 * u,
-    tone: 'quiet',
-    gapBefore: 1.2 * u,
-  });
+  if (overlay.exactCoords) {
+    formatExactCoords(telemetry)?.forEach((line, i) =>
+      add(line, { family: 'mono', size: 3.2 * u, tone: 'main', gapBefore: (i ? 0.3 : 1.2) * u }),
+    );
+  } else {
+    add(fields.coords && formatCoords(telemetry, overlay.coordFormat), {
+      family: 'mono',
+      size: 2.8 * u,
+      tone: 'quiet',
+      gapBefore: 1.2 * u,
+    });
+  }
   add(
     [fields.altitude && formatAltitude(telemetry.altitude), fields.heading && formatHeading(telemetry.heading)]
       .filter(Boolean)

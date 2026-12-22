@@ -8,7 +8,7 @@ import { Button, EmptyState, IconButton } from '@/components/controls';
 import { presetById } from '@/constants/presets';
 import { colors, type } from '@/constants/theme';
 import { photoUri, saveToLibrary, sharePhoto } from '@/utils/files';
-import { formatAddress, formatAltitude, formatCoords, formatDate, formatHeading, formatTime } from '@/utils/formatters';
+import { formatAddress, formatAltitude, formatCoords, formatDate, formatExactCoords, formatHeading, formatTime } from '@/utils/formatters';
 import { deletePhoto, resolveAddress, usePhoto } from '@/utils/journal';
 import { showToast } from '@/utils/toast';
 import type { Photo } from '@/utils/types';
@@ -68,7 +68,9 @@ function Details({ photo }: { photo: Photo }) {
   const [looking, setLooking] = useState(false);
   const { overlay } = photo;
   const address = formatAddress(photo);
-  const coords = formatCoords(photo, overlay.coordFormat);
+  const coords = overlay.exactCoords
+    ? (formatExactCoords(photo)?.join('\n') ?? null)
+    : formatCoords(photo, overlay.coordFormat);
 
   async function lookUp() {
     setLooking(true);

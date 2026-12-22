@@ -15,6 +15,8 @@ export interface OverlayConfig {
   dateFormat: DateFormat;
   hour12: boolean;
   coordFormat: CoordFormat;
+  /** Stamps labelled latitude and longitude in place of the compact coordinates. Set from Settings for new photos. */
+  exactCoords?: boolean;
   showNote: boolean;
   watermark: string;
 }

@@ -41,6 +41,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const profiles = useSetting('profiles');
   const active = useActiveProfile();
+  const autoLocation = useSetting('autoLocation');
   const { overlay } = active;
 
   return (
@@ -107,6 +108,15 @@ export default function SettingsScreen() {
 
         <Section title="Camera and saving">
           <Toggle setting="autoLocation" label="Record location" hint="Position, altitude and address for each photo" />
+          <Toggle
+            setting="exactCoords"
+            label="Exact latitude and longitude"
+            hint={
+              autoLocation
+                ? 'Stamps Lat and Long on every new photo, in all profiles'
+                : 'Needs “Record location” to be on'
+            }
+          />
           <Toggle setting="dualSave" label="Also save the original" hint="Adds the clean photo to your library next to the stamped one" />
           <Toggle setting="liveFilm" label="Film look in viewfinder" hint="Turn off if the live view looks wrong on your phone" />
         </Section>
@@ -115,7 +125,7 @@ export default function SettingsScreen() {
   );
 }
 
-function Toggle({ setting, ...row }: { setting: 'autoLocation' | 'dualSave' | 'liveFilm'; label: string; hint: string }) {
+function Toggle({ setting, ...row }: { setting: 'autoLocation' | 'exactCoords' | 'dualSave' | 'liveFilm'; label: string; hint: string }) {
   const value = useSetting(setting);
   return <SwitchRow {...row} value={value} onChange={(on) => updateSettings({ [setting]: on })} />;
 }

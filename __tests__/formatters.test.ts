@@ -1,6 +1,7 @@
 import {
   formatCoords,
   formatDate,
+  formatExactCoords,
   formatFilmDate,
   formatFilmTime,
   formatHeading,
@@ -34,6 +35,12 @@ test('coordinates show the hemisphere and carry rounded seconds', () => {
   expect(formatCoords(place, 'dms')).toBe('33°51\'24.4"S  151°12\'55.1"E');
   expect(formatLatitude(44.999999, 'dms')).toBe('45°00\'00.0"N');
   expect(formatCoords({ latitude: null, longitude: null }, 'dd')).toBeNull();
+});
+
+test('exact coordinates keep six decimals and their sign', () => {
+  expect(formatExactCoords({ latitude: 44.43225, longitude: 26.1005612 })).toEqual(['Lat 44.432250', 'Long 26.100561']);
+  expect(formatExactCoords({ latitude: -33.85678, longitude: -0.5 })).toEqual(['Lat -33.856780', 'Long -0.500000']);
+  expect(formatExactCoords({ latitude: null, longitude: null })).toBeNull();
 });
 
 test('heading wraps to north', () => {

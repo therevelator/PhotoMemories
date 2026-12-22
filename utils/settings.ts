@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { DEFAULT_PROFILES } from '@/constants/presets';
 import { readSetting, writeSetting } from './database';
 import { createStore, useStore } from './store';
@@ -8,6 +10,8 @@ export interface Settings {
   activeProfileId: string;
   dualSave: boolean;
   autoLocation: boolean;
+  /** Applies on top of whichever profile is in use. */
+  exactCoords: boolean;
   liveFilm: boolean;
   grid: boolean;
   flash: 'off' | 'auto' | 'on';
@@ -19,6 +23,7 @@ const DEFAULTS: Settings = {
   activeProfileId: 'travel',
   dualSave: false,
   autoLocation: true,
+  exactCoords: false,
   liveFilm: true,
   grid: false,
   flash: 'off',
@@ -48,6 +53,15 @@ const activeOf = (s: Settings) => s.profiles.find((p) => p.id === s.activeProfil
 
 export const activeProfile = () => activeOf(settings.get());
 export const useActiveProfile = () => useStore(settings, activeOf);
+
+/** The active profile's overlay together with the settings that apply to every profile. */
+export const shootingOverlay = (): OverlayConfig => ({ ...activeProfile().overlay, exactCoords: settings.get().exactCoords });
+
+export function useShootingOverlay(): OverlayConfig {
+  const { overlay } = useActiveProfile();
+  const exactCoords = useSetting('exactCoords');
+  return useMemo(() => ({ ...overlay, exactCoords }), [overlay, exactCoords]);
+}
 
 /** Changes made while shooting are remembered by the profile in use. */
 export function updateOverlay(change: Partial<OverlayConfig>) {
